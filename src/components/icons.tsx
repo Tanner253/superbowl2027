@@ -47,6 +47,13 @@ export const IconBallot = (p: P) => (
     <path d="M14 7v10" strokeDasharray="2 2" />
   </svg>
 );
+// Players: a jersey.
+export const IconJersey = (p: P) => (
+  <svg {...base} {...p}>
+    <path d="M9 3h6l5 3-2 5-2-1v11H8V10l-2 1-2-5z" />
+    <path d="M10 3a2 2 0 0 0 4 0" />
+  </svg>
+);
 export const IconFootball = (p: P) => (
   <svg {...base} {...p}>
     <path d="M4.5 19.5c-1.6-5 .4-11 5-13.8 2.6-1.6 6.4-2.2 10-1.2 1 3.6.4 7.4-1.2 10-2.8 4.6-8.8 6.6-13.8 5z" />

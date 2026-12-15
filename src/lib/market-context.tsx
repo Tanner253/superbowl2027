@@ -55,10 +55,14 @@ const EMPTY: MarketState = {
 
 const Ctx = createContext<MarketState>(EMPTY);
 
+// Markets / holders key for a player coin.
+export const playerKey = (mint: string) => `player:${mint}`;
+
 const entriesFor = (m: Mints) => [
   { key: MAIN_KEY, mint: m.main },
   ...TEAMS.map((c) => ({ key: c.id, mint: m.byId[c.id] ?? "" })),
   ...GROUP_COINS.map((g) => ({ key: groupKey(g.id), mint: m.groups[g.id] ?? "" })),
+  ...m.others.map((c) => ({ key: playerKey(c.mint), mint: c.mint })),
 ];
 const ODDS_IDS = [...TEAMS.flatMap((c) => (c.polymarketId ? [c.polymarketId] : [])), ...OTHER_TEAMS.map((t) => t.polymarketId)];
 
@@ -186,4 +190,58 @@ export function useConferenceOdds(): Record<Conference, number | null> {
     if (!seen || !total) return { AFC: null, NFC: null };
     return { AFC: sum.AFC / total, NFC: sum.NFC / total };
   }, [odds]);
+}
+
+export type PlayerRow = {
+  mint: string;
+  // As launched on pump.fun, e.g. "Patrick Mahomes": first word, then the rest.
+  name: string;
+  first: string;
+  last: string;
+  ticker: string;
+  // The team coin it trades against.
+  team: TeamRow;
+  market: TokenMarket | null;
+  // False when the price was worked out from the team coin's (no 24h change or volume then).
+  fullMarket: boolean;
+  holders: Holders | null;
+};
+
+// pump.fun coins all start with 1,000,000,000 tokens.
+const SUPPLY = 1_000_000_000;
+
+// Player coins: every other coin the creator wallet launched whose pair trades against a team
+// coin (read from DexScreener, so a new player shows up on its own once it has a pair). Ranked by
+// market cap.
+export function usePlayerRows(): PlayerRow[] {
+  const { markets, holders, mints } = useMarket();
+  const teams = useTeamRows();
+  return useMemo(() => {
+    const byMint = new Map(teams.filter((t) => t.mint).map((t) => [t.mint, t]));
+    const rows: PlayerRow[] = [];
+    for (const c of mints.others) {
+      const market = markets[playerKey(c.mint)] ?? null;
+      const team = market ? byMint.get(market.quoteMint) : undefined;
+      if (!market || !team) continue;
+      // No USD price yet (a fresh pair trading against its team coin): its price in the team coin
+      // times the team coin's USD price.
+      const teamUsd = team.market?.priceUsd ?? 0;
+      const derived = !(market.priceUsd > 0) && market.priceNative > 0 && teamUsd > 0;
+      const priceUsd = derived ? market.priceNative * teamUsd : market.priceUsd;
+      const name = c.name.trim() || c.symbol;
+      const [first, ...rest] = name.split(/\s+/);
+      rows.push({
+        mint: c.mint,
+        name,
+        first: rest.length ? first : "",
+        last: rest.length ? rest.join(" ") : first,
+        ticker: c.symbol.replace(/^\$/, "").toUpperCase(),
+        team,
+        market: priceUsd > 0 ? { ...market, priceUsd, marketCap: market.marketCap || priceUsd * SUPPLY } : null,
+        fullMarket: !derived,
+        holders: holders[playerKey(c.mint)] ?? null,
+      });
+    }
+    return rows.sort((a, b) => (b.market?.marketCap ?? -1) - (a.market?.marketCap ?? -1));
+  }, [markets, holders, mints, teams]);
 }

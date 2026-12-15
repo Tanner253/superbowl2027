@@ -10,6 +10,10 @@ export type TokenMarket = {
   volume24h: number;
   marketCap: number;
   liquidityUsd: number;
+  // The coin it trades against on its deepest pair (a player coin's team coin), and the price in
+  // that coin, from DexScreener.
+  quoteMint: string;
+  priceNative: number;
 };
 
 export type Holders = { count: number; change24h: number | null };
@@ -44,6 +48,8 @@ export type Odds = {
 
 type DexPair = {
   baseToken?: { address?: string };
+  quoteToken?: { address?: string };
+  priceNative?: string;
   priceUsd?: string;
   priceChange?: { h24?: number };
   volume?: { h24?: number };
@@ -95,6 +101,8 @@ export async function fetchMarkets(entries: { key: string; mint: string }[]) {
         volume24h: vol + (prev?.volume24h ?? 0),
         marketCap: num(p.marketCap ?? p.fdv),
         liquidityUsd: liq,
+        quoteMint: p.quoteToken?.address ?? "",
+        priceNative: num(p.priceNative),
       };
     }
   }
@@ -116,6 +124,8 @@ export async function fetchMarkets(entries: { key: string; mint: string }[]) {
           volume24h: num(t.stats24h?.buyVolume) + num(t.stats24h?.sellVolume),
           marketCap: num(t.mcap ?? t.fdv),
           liquidityUsd: num(t.liquidity),
+          quoteMint: out[key]?.quoteMint ?? "",
+          priceNative: out[key]?.priceNative ?? 0,
         };
       }
     } catch {
@@ -222,6 +232,8 @@ export function demoMarkets(keys: string[]) {
       change24h: (r() - 0.4) * 90,
       volume24h: marketCap * r() * 0.8,
       liquidityUsd: marketCap * 0.15,
+      quoteMint: "",
+      priceNative: 0,
     };
   }
   return out;
