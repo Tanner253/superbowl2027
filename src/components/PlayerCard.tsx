@@ -16,7 +16,7 @@ export default function PlayerCard({ p }: { p: PlayerRow }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${p.name}: buy $${p.ticker} on pump.fun`}
-      className="group relative flex aspect-[4/3] flex-col overflow-hidden rounded-xl border border-chalk/15 bg-ink shadow-panel transition-[transform,box-shadow] duration-150 hover:-translate-y-1 hover:shadow-glow sm:aspect-[16/10]"
+      className="group relative flex aspect-[4/3] flex-col overflow-hidden rounded-xl border border-chalk/15 bg-ink shadow-panel transition-[transform,box-shadow] duration-150 hover:-translate-y-1 hover:shadow-glow"
     >
       <span className="pointer-events-none absolute right-2 top-2 z-10 rounded-sm bg-amber px-1.5 py-0.5 font-narrow text-[11px] font-bold uppercase tracking-[0.14em] text-ink opacity-0 transition group-hover:opacity-100 group-focus-visible:opacity-100">
         Buy on pump.fun ↗
