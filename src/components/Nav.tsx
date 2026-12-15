@@ -6,12 +6,13 @@ import { SITE } from "@/config/site";
 import Badge from "./Badge";
 import BuyButton from "./BuyButton";
 import { useGame } from "./game/GameProvider";
-import { IconBallot, IconCoin, IconFlag, IconFootball, IconHome, IconUsers, SOCIAL_ICONS } from "./icons";
+import { IconBallot, IconCoin, IconFlag, IconFootball, IconHome, IconJersey, IconUsers, SOCIAL_ICONS } from "./icons";
 
 export const LINKS = [
   { href: "/", label: "Home", short: "Home", Icon: IconHome },
   { href: "/superbowl/", label: `$${SITE.ticker}`, short: `$${SITE.ticker}`, Icon: IconCoin },
   { href: "/teams/", label: "Teams", short: "Teams", Icon: IconUsers },
+  { href: "/players/", label: "Players", short: "Players", Icon: IconJersey },
   { href: "/road/", label: "The Road", short: "Road", Icon: IconFlag },
   { href: "/fans/", label: "Fan Card", short: "Fans", Icon: IconBallot },
 ];
@@ -100,7 +101,7 @@ export default function Nav() {
         </div>
       </header>
 
-      <nav aria-label="Sections" className="sticky top-[68px] z-30 grid grid-cols-5 border-b border-amber/40 bg-ink/95 backdrop-blur-md lg:hidden">
+      <nav aria-label="Sections" className="sticky top-[68px] z-30 grid grid-cols-6 border-b border-amber/40 bg-ink/95 backdrop-blur-md lg:hidden">
         {LINKS.map((l) => {
           const active = path === norm(l.href);
           return (
@@ -108,7 +109,7 @@ export default function Nav() {
               key={l.href}
               href={l.href}
               aria-current={active ? "page" : undefined}
-              className={`relative flex min-h-[52px] flex-col items-center justify-center gap-1 px-1 font-narrow text-[11px] font-bold uppercase tracking-[0.06em] ${
+              className={`relative flex min-h-[52px] flex-col items-center justify-center gap-1 px-px font-narrow text-[11px] font-bold uppercase tracking-[0.02em] ${
                 active ? "text-amber" : "text-chalk/70"
               }`}
             >
