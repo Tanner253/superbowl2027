@@ -13,7 +13,7 @@ export const SITE = {
   gameName: "Super Bowl LXI",
   venue: "SoFi Stadium · Inglewood",
   socials: [
-    { label: "X", href: "https://x.com/superbowl2027pf" },
+    { label: "X", href: "https://x.com/superbowl2027pf?s=11" },
     { label: "Telegram", href: "" },
     { label: "TikTok", href: "" },
     { label: "Instagram", href: "" },
