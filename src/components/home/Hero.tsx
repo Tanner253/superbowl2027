@@ -1,75 +1,80 @@
 "use client";
 
+import Link from "next/link";
+import { TEAMS } from "@/config/candidates";
 import { SITE } from "@/config/site";
 import { fmtCompact, fmtNum, fmtUsd } from "@/lib/format";
 import { useMarket } from "@/lib/market-context";
 import { splitDuration, useNow } from "@/lib/useNow";
-import FieldGoalBackdrop from "../FieldGoalBackdrop";
-import { StatBlock, Wrap } from "../ui";
+import BuyButton from "../BuyButton";
+import { IconArrow, IconChart, IconFlame, IconFootball } from "../icons";
+import { GameDetails, StadiumBanner } from "../StadiumBanner";
+import { Wrap } from "../ui";
 import Scoreboard from "./Scoreboard";
 
 export default function Hero() {
+  return (
+    <section className="coast bg-ink">
+      <StadiumBanner />
+      <Wrap className="relative pb-6 pt-5 sm:pb-10">
+        <div className="grid items-center gap-7 lg:grid-cols-[1fr_1.05fr] lg:gap-14">
+          <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+            <GameDetails />
+            <h1 className="mt-4 font-display text-[clamp(30px,9.4vw,76px)] uppercase leading-[1.04] lg:text-[clamp(76px,6.4vw,92px)]">
+              The season,{" "}
+              <span className="sunset-type inline-block">on-chain.</span>
+            </h1>
+            <p className="mt-4 max-w-[46ch] text-[15px] leading-relaxed text-chalk/80 sm:text-base">
+              Follow {TEAMS.length} team coins on the road to {SITE.gameName}. Trading fees from every team help buy and burn ${SITE.ticker}.
+            </p>
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 sm:mt-6 lg:justify-start">
+              <BuyButton size="lg" />
+              <Link
+                href="/teams/"
+                className="flex min-h-10 items-center gap-2 font-narrow text-base font-bold uppercase tracking-[0.1em] text-surf transition hover:text-chalk"
+              >
+                Explore teams <IconArrow className="text-xl" />
+              </Link>
+            </div>
+          </div>
+          <Scoreboard />
+        </div>
+        <SeasonStats />
+      </Wrap>
+    </section>
+  );
+}
+
+function SeasonStats() {
   const { markets, stats, mints, loaded, statsFailed, marketsFailed } = useMarket();
   const now = useNow();
   const caps = Object.values(markets).map((m) => m.marketCap);
   const days = now === null ? null : splitDuration(Date.parse(SITE.gameDay) - now).days;
-
   const burned = !loaded ? null : stats ? (
     <>
       <span className="sm:hidden">{fmtCompact(stats.totalBurned)}</span>
       <span className="hidden sm:inline">{fmtNum(stats.totalBurned)}</span>
     </>
-  ) : statsFailed && mints.any ? (
-    "—"
-  ) : (
-    "Starts at launch"
-  );
-  const ecoCap = !loaded ? null : caps.length ? fmtUsd(caps.reduce((a, b) => a + b, 0)) : marketsFailed ? "—" : "Pre-launch";
+  ) : statsFailed && mints.any ? "—" : "At launch";
+  const cap = !loaded ? null : caps.length ? fmtUsd(caps.reduce((a, b) => a + b, 0)) : marketsFailed ? "—" : "Pre-launch";
 
   return (
-    <section className="relative overflow-hidden border-b border-amber/40 bg-ink">
-      <div aria-hidden="true" className="absolute inset-0">
-        <FieldGoalBackdrop />
-        <div className="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/45 to-ink/10" />
-        <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink to-transparent" />
-      </div>
-      <Wrap className="relative py-10 sm:py-14">
-        <div className="mb-8 max-w-3xl">
-          <div className="font-narrow text-sm font-bold uppercase tracking-[0.32em] text-amber">
-            {SITE.gameName}
-            <span className="hidden sm:inline"> · {SITE.venue}</span>
-          </div>
-          <h1 className="flood-text mt-2 font-display text-[clamp(40px,8vw,96px)] uppercase leading-[0.88]">
-            The season, <span className="whitespace-nowrap text-amber">on-chain.</span>
-          </h1>
+    <dl className="mt-7 grid grid-cols-3 divide-x divide-chalk/15 border-t border-chalk/15 pt-6 sm:mt-10 sm:pt-8">
+      {[
+        { Icon: IconFlame, color: "text-sun", label: `$${SITE.ticker} burned`, value: burned },
+        { Icon: IconChart, color: "text-surf", label: "Ecosystem market cap", value: cap },
+        { Icon: IconFootball, color: "text-amber", label: "Days to kickoff", value: days },
+      ].map(({ Icon, color, label, value }) => (
+        <div className="flex flex-col items-center justify-center gap-x-5 px-1 text-center md:grid md:grid-cols-[auto_auto] md:text-left" key={label}>
+          <dt className="contents">
+            <Icon className={`text-2xl md:row-span-2 md:text-[38px] ${color}`} />
+            <span className="mt-2 flex min-h-7 items-center font-narrow text-xs font-bold uppercase leading-[1.15] tracking-[0.1em] text-chalk/75 sm:text-sm md:mt-0 md:min-h-0 md:tracking-[0.18em]">{label}</span>
+          </dt>
+          <dd className="mt-1 font-display text-[clamp(18px,4.7vw,36px)] uppercase leading-tight tabular-nums">
+            {value ?? <span className="skeleton inline-block w-16 rounded align-middle sm:w-32">...</span>}
+          </dd>
         </div>
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start">
-          <div className="min-w-0">
-            <Scoreboard />
-          </div>
-          <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-1">
-            <StatBlock
-              tone="led"
-              label={`$${SITE.ticker} burned`}
-              value={burned ?? <span className="skeleton inline-block h-10 w-48 align-middle">loading</span>}
-              valueClass={typeof burned === "string" && burned.length > 3 ? "text-[clamp(24px,3vw,32px)] uppercase" : undefined}
-            />
-            <StatBlock
-              tone="turf"
-              label="Total ecosystem marketcap"
-              value={ecoCap ?? <span className="skeleton inline-block h-10 w-40 align-middle">loading</span>}
-              valueClass={ecoCap === "Pre-launch" ? "text-[clamp(24px,3vw,32px)] uppercase" : undefined}
-            />
-            <StatBlock
-              tone="chalk"
-              label="Days to kickoff"
-              value={days === null ? "—" : days}
-              sub={`${SITE.gameName} · Sun, Feb 14, 2027`}
-              className="sm:col-span-2 lg:col-span-1"
-            />
-          </div>
-        </div>
-      </Wrap>
-    </section>
+      ))}
+    </dl>
   );
 }

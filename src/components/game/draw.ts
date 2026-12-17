@@ -1,5 +1,5 @@
 // Kick Return renderer: a broadcast camera behind and above the returner, looking downfield at a
-// night stadium. The field, end zones, numbers and posts are projected in perspective; players are
+// sunset stadium. The field, end zones, numbers and posts are projected in perspective; players are
 // HD sprites (sprites.ts) sorted by depth, with floodlight shadows; the HUD is an LED scorebug.
 import { FIELD_W, HASH_X, runYards, spot, type World } from "./engine";
 import { FEET, FRAMES, SPR_H, SPR_W, VISITORS, frames, type Kit } from "./sprites";
@@ -81,16 +81,17 @@ export function createRenderer(): Renderer {
     const g = c.getContext("2d")!;
     g.scale(dpr, dpr);
     const sky = g.createLinearGradient(0, 0, 0, bh);
-    sky.addColorStop(0, "#02050b");
-    sky.addColorStop(1, "#0e1d33");
+    sky.addColorStop(0, "#043644");
+    sky.addColorStop(0.36, "#fa8549");
+    sky.addColorStop(1, "#ffca56");
     g.fillStyle = sky;
     g.fillRect(0, 0, bw, bh);
     // Two tiers of stands, speckled with the crowd.
     let seed = 11;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     for (const [top, color] of [
-      [bh * 0.38, "#0a1220"],
-      [bh * 0.62, "#0c1626"],
+      [bh * 0.38, "#06202c"],
+      [bh * 0.62, "#0a2b38"],
     ] as const) {
       g.fillStyle = color;
       g.beginPath();
@@ -114,7 +115,7 @@ export function createRenderer(): Renderer {
     g.font = `8px ${font}`;
     g.textBaseline = "middle";
     for (let x = 6, i = 0; x < bw; x += 120, i++) {
-      g.fillStyle = i % 2 ? "#ffc23d" : "#f4f7f2";
+      g.fillStyle = i % 2 ? "#ffca56" : "#36dccb";
       g.fillText(i % 2 ? "$SUPERBOWL" : "KICK RETURN", x, ry + 4.8);
     }
     // Light towers with their bloom.
@@ -262,7 +263,7 @@ export function createRenderer(): Renderer {
   }
 
   function burst() {
-    const colors = ["#ffc23d", "#f4f7f2", "#7cf07a", "#ff5a67", "#79a2ff"];
+    const colors = ["#ffca56", "#f4f7f2", "#36dccb", "#ff8745", "#79a2ff"];
     confetti = Array.from({ length: 90 }, (_, i) => ({
       x: W / 2 + (Math.random() - 0.5) * 60,
       y: H * 0.36,
@@ -279,7 +280,7 @@ export function createRenderer(): Renderer {
     // Scorebug, top left: yards in LED numerals and where the ball is.
     ctx.save();
     ctx.fillStyle = "rgba(4,8,15,0.82)";
-    ctx.strokeStyle = "rgba(255,194,61,0.55)";
+    ctx.strokeStyle = "rgba(255,202,86,0.55)";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.roundRect(10, 10, 118, 52, 8);
@@ -293,9 +294,9 @@ export function createRenderer(): Renderer {
     ctx.textAlign = "right";
     ctx.fillText(w.mode === "play" ? spot(w.p.y) : w.mode === "td" ? "TOUCHDOWN" : "", 118, 26);
     ctx.textAlign = "left";
-    ctx.shadowColor = "rgba(255,194,61,0.7)";
+    ctx.shadowColor = "rgba(255,202,86,0.7)";
     ctx.shadowBlur = 10;
-    ctx.fillStyle = "#ffc23d";
+    ctx.fillStyle = "#ffca56";
     ctx.font = `28px ${font}`;
     ctx.fillText(String(runYards(w)), 20, 54);
     ctx.shadowBlur = 0;
@@ -311,7 +312,7 @@ export function createRenderer(): Renderer {
     ctx.font = `13px ${font}`;
     ctx.fillText(`KICKOFF ${w.level + 1}`, x + 10, 28);
     ctx.textAlign = "right";
-    ctx.fillStyle = "#ffc23d";
+    ctx.fillStyle = "#ffca56";
     ctx.fillText(`TD ${w.tds}`, x + 108, 28);
     ctx.textAlign = "left";
     const segs = 10;
@@ -341,9 +342,9 @@ export function createRenderer(): Renderer {
       const pop = (text: string, color: string, big: boolean, max: number) => pops.push({ text, color, big, t: 0, max });
       for (const e of w.events.splice(0)) {
         if (e === "go") pop("GO!", "#7cf07a", true, 0.8);
-        if (e === "juke") pop("JUKE!", "#ffc23d", false, 0.7);
+        if (e === "juke") pop("JUKE!", "#ffca56", false, 0.7);
         if (e === "td") {
-          pop("TOUCHDOWN!", "#ffc23d", true, 2);
+          pop("TOUCHDOWN!", "#ffca56", true, 2);
           if (effects) burst();
         }
         if (e === "tackle") {
@@ -416,7 +417,7 @@ export function createRenderer(): Renderer {
             sprite(ctx, set[d.held ? 2 : fr(d.phase)], d.x, d.y, { alpha: d.stun > 0 ? 0.75 : 1 });
             if (d.stun > 0) {
               const g = proj(d.x, d.y, BODY_H + 0.5);
-              ctx.fillStyle = "#ffc23d";
+              ctx.fillStyle = "#ffca56";
               ctx.font = `${Math.max(9, 0.8 * g.k)}px ${font}`;
               ctx.textAlign = "center";
               const a = clock * 8;
@@ -433,7 +434,7 @@ export function createRenderer(): Renderer {
           shadow(ctx, p.x, p.y, 1);
           if (p.inv > 0) {
             const g = proj(p.x, p.y);
-            ctx.strokeStyle = `rgba(255,194,61,${Math.min(1, p.inv * 1.8)})`;
+            ctx.strokeStyle = `rgba(255,202,86,${Math.min(1, p.inv * 1.8)})`;
             ctx.lineWidth = 2;
             ctx.beginPath();
             ctx.ellipse(g.x, g.y, 1.3 * g.k * (1.4 - p.inv), 0.45 * g.k * (1.4 - p.inv), 0, 0, Math.PI * 2);

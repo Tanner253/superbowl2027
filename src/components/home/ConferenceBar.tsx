@@ -64,7 +64,7 @@ export default function ConferenceBar() {
             Summed title odds of all 32 teams, 16 per conference, from Polymarket
           </p>
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Favorite r={front("AFC")} side="AFC" />
             <Favorite r={front("NFC")} side="NFC" />
           </div>

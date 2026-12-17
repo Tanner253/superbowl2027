@@ -75,8 +75,8 @@ export default function TeamsView() {
           <div className="grid auto-rows-fr grid-cols-2 gap-3 md:w-[440px]">
             <StatBlock tone="led" label="Still alive" value={`${alive}/${TEAMS.length}`} valueClass="text-[clamp(26px,3vw,38px)]" />
             <StatBlock label="Total market cap" value={pre ? (loaded ? "Pre-launch" : "—") : fmtUsdShort(totalCap)} valueClass="text-[clamp(22px,2.6vw,34px)]" />
-            <StatBlock tone="chalk" label="Avg 24h change" value={fmtPct(avgChange)} valueClass="text-[clamp(22px,2.6vw,34px)]" />
-            <StatBlock tone="red" label="24h volume" value={pre ? "—" : fmtUsdShort(totalVol)} valueClass="text-[clamp(22px,2.6vw,34px)]" />
+            <StatBlock tone="surf" label="Avg 24h change" value={fmtPct(avgChange)} valueClass="text-[clamp(22px,2.6vw,34px)]" />
+            <StatBlock tone="sun" label="24h volume" value={pre ? "—" : fmtUsdShort(totalVol)} valueClass="text-[clamp(22px,2.6vw,34px)]" />
           </div>
         }
       />

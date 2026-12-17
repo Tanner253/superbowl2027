@@ -17,19 +17,19 @@ export default function BurnCam() {
   const pct = (burned / SITE.totalSupply) * 100;
 
   return (
-    <div className="led relative aspect-[16/10] w-full overflow-hidden rounded-xl border-2 border-chalk/20 bg-black shadow-glow">
+    <div className="led relative aspect-[16/10] min-h-56 w-full overflow-hidden rounded-xl border border-surf/30 bg-ink shadow-panel">
       <div className="absolute inset-0 origin-center animate-[crt-on_0.6s_ease-out_both]">
         <div className="scanlines pointer-events-none absolute inset-0" aria-hidden="true" />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_55%,rgba(0,0,0,0.75))]" aria-hidden="true" />
         {(["left-3 top-3 border-l-2 border-t-2", "right-3 top-3 border-r-2 border-t-2", "bottom-3 left-3 border-b-2 border-l-2", "bottom-3 right-3 border-b-2 border-r-2"] as const).map((c) => (
-          <span key={c} aria-hidden="true" className={`absolute h-5 w-5 border-amber/70 ${c}`} />
+          <span key={c} aria-hidden="true" className={`absolute h-5 w-5 border-surf/70 ${c}`} />
         ))}
 
         <div className="absolute inset-x-6 top-5 flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-chalk/85 sm:text-xs">
           <span className="flex items-center gap-1.5 text-red-hot">
             <span className="animate-blink">●</span> REC
           </span>
-          <span>Jumbotron · burn cam</span>
+          <span><span className="hidden sm:inline">Jumbotron · </span>Burn cam</span>
           <span className="tabular-nums">{timecode}</span>
         </div>
 
@@ -41,7 +41,7 @@ export default function BurnCam() {
               <span className="led-text font-display text-[clamp(50px,8vw,92px)] leading-none tabular-nums">
                 {fmtCompact(burned)}
               </span>
-              <span className="mt-1 font-narrow text-lg font-bold uppercase tracking-[0.22em] text-red-hot">${SITE.ticker} burned</span>
+              <span className="mt-1 font-narrow text-base font-bold uppercase tracking-[0.18em] text-sun sm:text-lg">${SITE.ticker} burned</span>
               <span className="mt-1 font-mono text-xs uppercase tracking-[0.2em] text-chalk/70">{pct.toFixed(2)}% supply burnt</span>
               {statsFailed && <span className="mt-2 font-mono text-[11px] uppercase tracking-[0.2em] text-amber">Signal lost · last known value</span>}
             </>
@@ -58,7 +58,7 @@ export default function BurnCam() {
         <div className="absolute inset-x-6 bottom-5 flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-chalk/70 sm:text-xs">
           <span>HD</span>
           <span>{live && stats?.lastCycleAt && now !== null ? `Last burn ${timeAgo(stats.lastCycleAt, now)}` : "Cam 01"}</span>
-          <span>X1.0 · Auto</span>
+          <span><span className="hidden sm:inline">X1.0 · </span>Auto</span>
         </div>
       </div>
     </div>
@@ -76,7 +76,7 @@ function useTimecode() {
     let raf = 0;
     let last = "";
     const tick = (t: number) => {
-      const frames = Math.floor(((t - start.current) / 1000) * 30);
+      const frames = Math.floor((Math.max(0, t - start.current) / 1000) * 30);
       const s = Math.floor(frames / 30);
       const next = `${pad2(Math.floor(s / 3600))}:${pad2(Math.floor(s / 60) % 60)}:${pad2(s % 60)}:${pad2(frames % 30)}`;
       if (next !== last) setTc((last = next));

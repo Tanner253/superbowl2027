@@ -36,17 +36,16 @@ export default function Scoreboard() {
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
-      className="relative overflow-hidden rounded-xl border-2 border-chalk/15 bg-ink/90 shadow-panel backdrop-blur-sm"
+      className="panel relative min-w-0 overflow-hidden rounded-xl"
     >
-      <div className="scanlines pointer-events-none absolute inset-0" aria-hidden="true" />
-      <div className="relative flex items-center justify-between gap-3 border-b border-chalk/10 bg-night-2/80 px-4 py-2.5">
-        <span className="flex items-center gap-2 font-narrow text-sm font-bold uppercase tracking-[0.22em] text-amber">
-          <LiveDot /> ${SITE.ticker}
+      <div className="flex items-center justify-between gap-3 border-b border-chalk/10 px-4 py-3 sm:px-6">
+        <span className="flex items-center gap-2 font-narrow text-sm font-bold uppercase tracking-[0.14em] text-surf">
+          <LiveDot color="currentColor" /> Scoreboard
         </span>
-        <span className="font-narrow text-xs font-bold uppercase tracking-[0.22em] text-chalk/70">{stageLabel(CURRENT_STAGE)}</span>
+        <span className="text-right font-narrow text-xs font-bold uppercase tracking-[0.16em] text-chalk/75">{stageLabel(CURRENT_STAGE)}</span>
       </div>
 
-      <div className="relative min-h-[300px] p-5 sm:min-h-[280px] sm:p-6" aria-live="polite">
+      <div className="relative grid min-h-[264px] items-center p-4 sm:min-h-[280px] sm:p-6" aria-live="polite">
         <div key={panel} className="animate-rise">
           {panel === 0 && <NextRound />}
           {panel === 1 && <NextBurn />}
@@ -55,7 +54,7 @@ export default function Scoreboard() {
         </div>
       </div>
 
-      <div className="relative flex items-center justify-center gap-2 border-t border-chalk/10 bg-night-2/80 px-4 py-2">
+      <div className="grid grid-cols-4 border-t border-chalk/10 bg-ink/50">
         {PANELS.map((name, i) => (
           <button
             key={name}
@@ -66,9 +65,11 @@ export default function Scoreboard() {
             }}
             aria-label={`Show ${name}`}
             aria-pressed={i === panel}
-            className="flex h-8 items-center px-1.5"
+            className={`min-h-12 border-b-[3px] px-1 pt-0.5 font-narrow text-xs font-bold uppercase tracking-[0.06em] transition sm:text-sm sm:tracking-[0.12em] ${
+              i === panel ? "border-surf bg-surf/10 text-surf" : "border-transparent text-chalk/70 hover:bg-chalk/5 hover:text-chalk"
+            }`}
           >
-            <span className={`block h-1.5 rounded-full transition-all ${i === panel ? "w-7 bg-amber shadow-[0_0_8px_var(--color-amber)]" : "w-2 bg-chalk/35"}`} />
+            {name}
           </button>
         ))}
       </div>
@@ -135,15 +136,10 @@ function Remaining() {
   const alive = TEAMS.filter(isAlive);
   return (
     <>
-      <div className="flex items-end gap-3">
-        <span className="led-text font-display text-[clamp(60px,8vw,88px)] leading-[0.8]">{alive.length}</span>
-        <PanelTitle>
-          Teams
-          <br />
-          still alive
-        </PanelTitle>
-      </div>
-      <ul className="mt-5 grid grid-cols-6 gap-x-1 gap-y-2 sm:grid-cols-8">
+      <PanelTitle>
+        <span className="text-amber">{alive.length}</span> teams still alive
+      </PanelTitle>
+      <ul className="mt-4 grid grid-cols-6 gap-x-1 gap-y-2">
         {alive.map((c) => (
           <li key={c.id} className="flex flex-col items-center gap-0.5">
             <TeamBadge c={c} size={34} />
@@ -151,7 +147,6 @@ function Remaining() {
           </li>
         ))}
       </ul>
-      <p className="mt-3 font-narrow text-sm font-bold uppercase tracking-[0.22em] text-red-hot">Win or go home</p>
     </>
   );
 }
@@ -162,9 +157,9 @@ function UpNext() {
   return (
     <>
       <PanelTitle>Up next</PanelTitle>
-      <ul className="mt-4 space-y-2">
+      <ul className="mt-3 space-y-1.5">
         {events.map((e) => (
-          <li key={e.id} className="flex items-center gap-3 rounded-md border border-chalk/10 bg-night-2 px-3 py-2">
+          <li key={e.id} className="flex items-center gap-3 rounded-md border border-chalk/10 bg-night-2 px-3 py-1.5">
             <span className="w-20 shrink-0 font-narrow text-sm font-bold uppercase tracking-[0.12em] text-amber">{e.date ? fmtDate(e.date) : "TBD"}</span>
             <span className="min-w-0">
               <span className="block truncate font-bold">{e.title}</span>

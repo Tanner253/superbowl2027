@@ -1,21 +1,22 @@
 # Super Bowl 2027 ($SUPERBOWL)
 
-The 2026 NFL season on-chain: one pump.fun coin for each of the 16 title favorites, an AFC and an NFC
+The 2026 NFL season on-chain with one pump.fun coin for each of the 17 title contenders, an AFC and an NFC
 coin, all feeding the main $SUPERBOWL coin through the fee engine, on the road to Super Bowl LXI
 (Sunday, February 14, 2027, SoFi Stadium, Inglewood). Built from the US President 2028 site.
 
 Live: https://www.superbowl2027.fun
 
-Independent memecoin project. Not affiliated with the NFL, any team or any player. No league or team
-logos, trophy artwork or player photos are used anywhere.
+Independent memecoin project. Not affiliated with the NFL, any team or any player. The site uses
+the supplied Super Bowl LXI logo and sunset stadium banner. Team and player cards use custom type and colors.
 
 ## Pages
 
 | Route | What's on it |
 | --- | --- |
-| `/` | Splash gate, field-goal background, LED scoreboard (next round, next burn, teams alive, up next), burned / market cap / days to kickoff, buy band, ticker, AFC vs NFC bar, 4-step fee engine, "paired to $SUPERBOWL", top gainer & loser, title favorites |
+| `/` | First-visit welcome, sunset stadium banner, buy link, season scoreboard (next round, next burn, teams alive, up next), burned / market cap / days to kickoff, ticker, AFC vs NFC bar, 4-step fee engine, "paired to $SUPERBOWL", top gainer & loser, players, title favorites |
 | `/superbowl/` | Jumbotron burn cam, contract address, market cap / volume / price / liquidity / holders / % burnt, chart, fee-engine totals |
 | `/teams/` | Ranked board (position, movement, odds, market cap, 24h, volume, holders), team cards, the conference coins |
+| `/players/` | Player coins, team pairings, market cap and trading volume |
 | `/road/` | Road to the Super Bowl bracket, playoff calendar, Pick'em (AFC champion, NFC champion, winner) with share links |
 | `/fans/` | Fan Card: holder leaderboard with 5 tiers, 8 badges, wallet lookup |
 | `/credits/` | Where every live number comes from |

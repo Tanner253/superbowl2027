@@ -263,7 +263,7 @@ export default function KickReturn({ view, setView }: { view: GameView; setView:
         onKeyDown={(e) => key(e, true)}
         onKeyUp={(e) => key(e, false)}
         style={pos ? { left: pos.x, top: pos.y, right: "auto", bottom: "auto" } : undefined}
-        className="fixed inset-0 z-[55] flex flex-col overflow-hidden bg-ink outline-none sm:inset-auto sm:bottom-4 sm:right-4 sm:h-[min(680px,calc(100dvh-96px))] sm:w-[420px] sm:rounded-2xl sm:border sm:border-amber/40 sm:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9),0_0_0_1px_rgba(255,194,61,0.15)]"
+        className="fixed inset-0 z-[55] flex flex-col overflow-hidden bg-ink outline-none sm:inset-auto sm:bottom-4 sm:right-4 sm:h-[min(680px,calc(100dvh-96px))] sm:w-[420px] sm:rounded-2xl sm:border sm:border-amber/40 sm:shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9),0_0_0_1px_rgba(54,220,203,0.15)]"
       >
         <div
           onPointerDown={moveWindow}

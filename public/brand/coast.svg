@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="380" viewBox="0 0 960 380" fill="none" stroke="#36dccb">
+  <defs>
+    <path id="wave" d="M-20 223C110 105 284 357 504 205S867 3 998 155"/>
+    <g id="set">
+      <use xlink:href="#wave"/>
+      <use xlink:href="#wave" transform="translate(0 9)"/>
+      <use xlink:href="#wave" transform="translate(0 18)"/>
+      <use xlink:href="#wave" transform="translate(0 27)"/>
+      <use xlink:href="#wave" transform="translate(0 36)"/>
+    </g>
+  </defs>
+  <use xlink:href="#set"/>
+  <use xlink:href="#set" transform="translate(0 45)"/>
+  <use xlink:href="#set" transform="translate(0 90)"/>
+  <use xlink:href="#set" transform="translate(0 135)"/>
+  <use xlink:href="#set" transform="translate(0 180)"/>
+</svg>

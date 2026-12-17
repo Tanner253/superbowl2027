@@ -42,16 +42,17 @@ Then search the copy for `superbowl2027`, `SUPERBOWL`, the main coin CA and the 
 | --- | --- |
 | `src/app/globals.css` | Colour tokens, textures (turf, yard lines, LED), keyframes, reduced-motion rules |
 | `src/components/PageHero.tsx`, `ui.tsx`, `SectionTitle.tsx` | Shared look |
-| `src/components/FieldGoalBackdrop.tsx` | The animated home background |
+| `src/components/StadiumBanner.tsx` | Welcome and homepage artwork, game date and venue |
 | `src/components/BurnCelebration.tsx` | What plays when a burn lands |
 | `src/components/game/*` | The signature game: `GameProvider` (lazy mount in the root layout), `KickReturn` (window), `engine` (rules), `draw` and `sprites` (art) |
-| `src/components/Badge.tsx` | The inline logo |
+| `src/components/Badge.tsx` | The compact transparent logo |
 
 ## Brand
 
 | File | Change |
 | --- | --- |
-| `brand/render.js`, `brand/xpost.js`, `brand/fonts/` | Artwork, wording and fonts; then `node render.js` |
+| `public/brand/lxi-logo.png`, `public/brand/lxi-stadium.png`, `public/brand/coast.svg` | Source artwork for the logo, banner and wave pattern |
+| `brand/render.js`, `brand/xpost.js`, `brand/players.js`, `brand/fonts/` | Adjust the logo clipping path, wording and fonts, then run `node render.js` |
 | `src/lib/og.ts` | Bump `?v=` on the share card |
 
 ## Deploy

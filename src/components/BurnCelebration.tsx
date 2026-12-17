@@ -7,7 +7,7 @@ import { seeded } from "@/lib/market";
 import { useMarket, type BurnLanded } from "@/lib/market-context";
 import { useReducedMotion } from "@/lib/useReducedMotion";
 
-const COLORS = ["#ffc23d", "#f4f7f2", "#ff5a67", "#79a2ff", "#7cf07a"];
+const COLORS = ["var(--color-amber)", "var(--color-chalk)", "var(--color-sun)", "var(--color-surf)", "var(--color-sky)"];
 const PIECES = (() => {
   const r = seeded("touchdown");
   return Array.from({ length: 46 }, (_, i) => {

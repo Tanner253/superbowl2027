@@ -7,7 +7,7 @@
 // Brand fonts have no emoji, so emoji only ever go in the caption.
 const fs = require("node:fs");
 const path = require("node:path");
-const { C, placeBadge, stadium, headline, label, render } = require("./render.js");
+const { C, esc, svg, postBackground, headline, label, render } = require("./render.js");
 
 const SITE = "https://www.superbowl2027.fun";
 const OUT = path.join(__dirname, "out");
@@ -44,31 +44,29 @@ async function live() {
 
 const tile = (x, y, w, h, value, name) => `
   <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${C.ink}" opacity="0.88"/>
-  <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="none" stroke="${C.amber}" stroke-opacity="0.45" stroke-width="2"/>
-  <text x="${x + w / 2}" y="${y + 64}" text-anchor="middle" font-family="Anton" font-size="${value.length > 6 ? 32 : 40}" fill="${C.amber}">${value}</text>
+  <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="none" stroke="${C.teal}" stroke-opacity="0.45" stroke-width="2"/>
+  <text x="${x + w / 2}" y="${y + 64}" text-anchor="middle" font-family="Anton" font-size="${value.length > 6 ? 32 : 40}" fill="${C.teal}">${esc(value)}</text>
   <text x="${x + w / 2}" y="${y + 98}" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="18" letter-spacing="3" fill="${C.chalk}" opacity="0.75">${name}</text>`;
 
 function xpost(d) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
-  ${stadium("x", 1200, 675, { horizon: 420, vx: 1010, lights: [0.6, 0.97] })}
-  <rect width="1200" height="675" fill="${C.ink}" opacity="0.28"/>
-  ${label(62, 74, 24, d.kicker || "SUPER BOWL 2027 · THE FEE ENGINE IS LIVE", C.amber)}
-  ${headline("xh", 56, 232, 156, d.burned, C.amber)}
-  ${headline("xs", 60, 300, 54, "$SUPERBOWL BURNED", C.chalk)}
+  return svg(1200, 675, `
+  ${postBackground(1120)}
+  ${label(62, 74, 24, d.kicker || "SUPER BOWL 2027 · THE FEE ENGINE IS LIVE", C.teal)}
+  ${headline(56, 232, 156, d.burned, C.orange)}
+  ${headline(60, 300, 54, "$SUPERBOWL BURNED", C.chalk)}
   ${label(62, 350, 28, `${d.pct} OF THE SUPPLY · GONE FOR GOOD`, C.chalk, "start", 0.9)}
   ${tile(60, 392, 160, 118, d.mcap, "MARKET CAP")}
   ${tile(236, 392, 160, 118, d.vol, "24H VOLUME")}
   ${tile(412, 392, 160, 118, d.holders, "HOLDERS")}
   ${tile(588, 392, 160, 118, d.coins, "COINS LIVE")}
-  ${placeBadge("xb", 1010, 170, 112)}
   <g font-family="Barlow Condensed" font-weight="700" font-size="30" letter-spacing="2" fill="${C.chalk}" text-anchor="middle">
-    <text x="1010" y="335">EVERY TEAM COIN</text>
-    <text x="1010" y="370">FEEDS THE BURN</text>
+    <text x="975" y="388">EVERY TEAM COIN</text>
+    <text x="975" y="423">FEEDS THE BURN</text>
   </g>
-  <text x="1010" y="418" text-anchor="middle" font-family="Anton" font-size="34" fill="${C.amber}">EVERY 5 MINUTES</text>
+  <text x="975" y="478" text-anchor="middle" font-family="Anton" font-size="34" fill="${C.amber}">EVERY 5 MINUTES</text>
   ${label(62, 572, 22, d.lead || "17 TEAMS · AFC VS NFC · ONE CHAMPION · FEB 14, 2027", C.chalk, "start", 0.85)}
-  <text x="62" y="622" font-family="Anton" font-size="38" letter-spacing="3" fill="${C.amber}">SUPERBOWL2027.FUN</text>
-</svg>`;
+  <text x="62" y="622" font-family="Anton" font-size="38" letter-spacing="3" fill="${C.teal}">SUPERBOWL2027.FUN</text>
+`);
 }
 
 function caption(d) {

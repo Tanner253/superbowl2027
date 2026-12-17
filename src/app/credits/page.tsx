@@ -11,7 +11,8 @@ const ROWS: { what: string; who: string; href?: string }[] = [
   { what: "Burned total", who: "Read straight from the Solana chain", href: "https://solscan.io" },
   { what: "Fee-engine totals and holder counts", who: "Published by the project's crank after every cycle" },
   { what: "Fonts", who: "Anton, Barlow Condensed, Inter and JetBrains Mono, under the SIL Open Font License", href: "https://fonts.google.com" },
-  { what: "Team cards, badges, the field-goal background and the kick-return game", who: "Drawn and written for this site; no team or league artwork is used" },
+  { what: "Super Bowl LXI logo and SoFi Stadium banner", who: "Artwork supplied by the $SUPERBOWL project" },
+  { what: "Team cards, team badges and Kick Return", who: "Designed and built for this site" },
 ];
 
 export default function CreditsPage() {

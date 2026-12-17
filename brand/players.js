@@ -5,11 +5,11 @@
 //
 // Players are read live: the site's /api/stats/ lists the wallet's coins, DexScreener says which
 // team coin each one trades against, and the team colours come from src/config/candidates.ts.
-// Drawn by us: team colours and names only, no photos, no logos. Brand fonts have no emoji or
+// Cards use team colours and names. The banner carries the LXI logo. Brand fonts have no emoji or
 // arrows, so emoji only go in the caption and arrows are drawn.
 const fs = require("node:fs");
 const path = require("node:path");
-const { C, placeBadge, stadium, headline, label, render } = require("./render.js");
+const { C, esc, svg, postBackground, headline, label, render } = require("./render.js");
 
 const SITE = "https://www.superbowl2027.fun";
 const OUT = path.join(__dirname, "out");
@@ -44,8 +44,6 @@ async function players() {
   }
   return list;
 }
-
-const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 
 // One player card in team colours: shoulder stripes, first name, last name, ticker, initials
 // watermark, and the team coin it trades against along the bottom.
@@ -82,22 +80,22 @@ function card(i, p, x, y, w, h) {
 }
 
 // PLAYER > TEAM > $SUPERBOWL, with drawn arrows.
-function chain(x, y) {
+function chain() {
   const parts = [
     ["PLAYER COIN", C.chalk],
     ["TEAM COIN", C.chalk],
     ["$SUPERBOWL", C.amber],
   ];
   let s = "";
-  let cx = x;
+  let cx = 0;
   parts.forEach(([t, fill], i) => {
     const w = t.length * 13.2 + 30;
     const main = i === 2;
-    s += `<rect x="${cx}" y="${y}" width="${w}" height="40" rx="6" fill="${main ? C.amber : C.ink}" fill-opacity="${main ? 1 : 0.85}" stroke="${main ? C.amber : C.chalk}" stroke-opacity="${main ? 1 : 0.3}" stroke-width="1.5"/>`;
-    s += `<text x="${cx + w / 2}" y="${y + 28}" text-anchor="middle" font-family="${main ? "Anton" : "Barlow Condensed"}" font-weight="700" font-size="${main ? 24 : 20}" letter-spacing="${main ? 1 : 3}" fill="${main ? C.ink : fill}">${t}</text>`;
+    s += `<rect x="${cx}" width="${w}" height="40" rx="6" fill="${main ? C.amber : C.ink}" fill-opacity="${main ? 1 : 0.85}" stroke="${main ? C.amber : C.chalk}" stroke-opacity="${main ? 1 : 0.3}" stroke-width="1.5"/>`;
+    s += `<text x="${cx + w / 2}" y="28" text-anchor="middle" font-family="${main ? "Anton" : "Barlow Condensed"}" font-weight="700" font-size="${main ? 24 : 20}" letter-spacing="${main ? 1 : 3}" fill="${main ? C.ink : fill}">${t}</text>`;
     cx += w;
     if (i < 2) {
-      s += `<path d="M${cx + 12} ${y + 20} H${cx + 34} M${cx + 26} ${y + 12} L${cx + 35} ${y + 20} L${cx + 26} ${y + 28}" fill="none" stroke="${C.amber}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+      s += `<path d="M${cx + 12} 20 H${cx + 34} M${cx + 26} 12 L${cx + 35} 20 L${cx + 26} 28" fill="none" stroke="${C.amber}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
       cx += 47;
     }
   });
@@ -111,18 +109,16 @@ function post(list) {
   const gap = 14;
   const w = Math.min(176, (1096 - gap * (n - 1)) / n);
   const x0 = (1200 - (w * n + gap * (n - 1))) / 2;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
-  ${stadium("p", 1200, 675, { horizon: 330, vx: 600, lights: [0.62, 0.985] })}
-  <rect width="1200" height="675" fill="${C.ink}" opacity="0.3"/>
-  ${label(58, 70, 22, "SUPER BOWL 2027 · NEW ON THE FIELD", C.amber)}
-  ${headline("ph", 54, 190, 112, "PLAYER COINS", C.chalk)}
-  ${headline("ph2", 58, 262, 64, "ARE LIVE", C.amber)}
-  ${chain(334, 222)}
-  ${placeBadge("pb", 1072, 128, 82)}
+  return svg(1200, 675, `
+  ${postBackground(994)}
+  ${label(58, 70, 22, "SUPER BOWL 2027 · NEW ON THE FIELD", C.teal)}
+  ${headline(54, 190, 112, "PLAYER COINS", C.chalk)}
+  ${headline(58, 262, 64, "ARE LIVE", C.orange)}
+  <g transform="translate(284 218) scale(0.84)">${chain()}</g>
   ${shown.map((p, i) => card(i, p, x0 + i * (w + gap), 300, w, 214)).join("")}
   ${label(58, 572, 22, `${list.length} PLAYERS · EVERY PLAYER BUY FEEDS THE TEAM AND $SUPERBOWL`, C.chalk, "start", 0.9)}
-  <text x="58" y="624" font-family="Anton" font-size="38" letter-spacing="3" fill="${C.amber}">SUPERBOWL2027.FUN/PLAYERS</text>
-</svg>`;
+  <text x="58" y="624" font-family="Anton" font-size="38" letter-spacing="3" fill="${C.teal}">SUPERBOWL2027.FUN/PLAYERS</text>
+`);
 }
 
 function caption(list) {

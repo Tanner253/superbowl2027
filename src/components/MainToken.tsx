@@ -99,7 +99,7 @@ export default function MainToken() {
                 {[40, 80, 120, 160].map((y) => (
                   <line key={y} x1="0" x2="400" y1={y} y2={y} stroke="currentColor" strokeDasharray="4 6" />
                 ))}
-                <polyline points="0,170 50,160 90,165 140,130 190,138 240,96 290,104 340,62 400,40" fill="none" stroke="rgb(255 194 61 / 0.35)" strokeWidth="3" />
+                <polyline points="0,170 50,160 90,165 140,130 190,138 240,96 290,104 340,62 400,40" fill="none" stroke="var(--color-surf)" opacity="0.4" strokeWidth="3" />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
                 <div className="font-display text-[clamp(28px,4vw,44px)] uppercase leading-none tracking-[0.02em]">Chart goes live at launch</div>
@@ -129,7 +129,7 @@ export default function MainToken() {
         />
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           <StatBlock tone="led" label="SOL routed" value={stats && routed > 0 ? fmtSol(routed) : mints.any ? "—" : "Soon"} valueClass="text-[clamp(20px,3vw,30px)]" />
-          <StatBlock tone="red" label="To buy & burn" value={stats && routed > 0 ? fmtSol(stats.solToBurn) : "—"} valueClass="text-[clamp(20px,3vw,30px)]" />
+          <StatBlock tone="sun" label="To buy & burn" value={stats && routed > 0 ? fmtSol(stats.solToBurn) : "—"} valueClass="text-[clamp(20px,3vw,30px)]" />
           <StatBlock label="To LP" value={stats && routed > 0 ? fmtSol(stats.solToLp) : "—"} valueClass="text-[clamp(20px,3vw,30px)]" />
           <StatBlock label="To marketing" value={stats && routed > 0 ? fmtSol(stats.solToMarketing) : "—"} valueClass="text-[clamp(20px,3vw,30px)]" />
         </div>

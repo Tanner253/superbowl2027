@@ -20,13 +20,12 @@ export function Label({ children, className = "" }: { children: React.ReactNode;
   return <div className={`font-narrow text-[11px] font-bold uppercase tracking-[0.28em] ${className}`}>{children}</div>;
 }
 
-// Scoreboard stat block. tone picks the fill: led (black board, amber numerals), turf, chalk, night.
+// Keep the same dark surface behind live figures across the coin, team and player views.
 const TONES = {
-  led: { box: "bg-ink text-chalk border-amber/40", value: "led-text", pylon: "var(--color-amber)" },
-  turf: { box: "turf text-chalk border-chalk/25", value: "flood-text", pylon: "var(--color-chalk)" },
-  chalk: { box: "bg-chalk text-ink border-chalk", value: "", pylon: "var(--color-amber-deep)" },
-  night: { box: "panel text-chalk", value: "", pylon: "var(--color-amber)" },
-  red: { box: "bg-afc text-chalk border-afc-hot/50", value: "flood-text", pylon: "var(--color-chalk)" },
+  led: "led-text",
+  surf: "text-surf",
+  night: "text-chalk",
+  sun: "text-sun",
 } as const;
 
 export function StatBlock({
@@ -44,12 +43,10 @@ export function StatBlock({
   className?: string;
   valueClass?: string;
 }) {
-  const t = TONES[tone];
   return (
-    <div className={`relative overflow-hidden rounded-md border p-4 shadow-panel ${t.box} ${className}`}>
-      <Pylon color={t.pylon} />
-      <Label className="opacity-80">{label}</Label>
-      <div className={`mt-1 font-display leading-tight tabular-nums ${t.value} ${valueClass}`}>{value}</div>
+    <div className={`panel min-w-0 rounded-lg p-3 sm:p-4 ${className}`}>
+      <Label className="text-chalk/80">{label}</Label>
+      <div className={`mt-1 font-display leading-tight tabular-nums ${TONES[tone]} ${valueClass}`}>{value}</div>
       {sub && <div className="mt-1 font-narrow text-sm font-bold uppercase tracking-[0.12em] opacity-90">{sub}</div>}
     </div>
   );

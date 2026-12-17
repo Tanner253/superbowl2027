@@ -34,8 +34,8 @@ export default function PlayersView() {
           <div className="grid auto-rows-fr grid-cols-2 gap-3 md:w-[440px]">
             <StatBlock tone="led" label="Player coins" value={loaded ? rows.length : "—"} valueClass="text-[clamp(26px,3vw,38px)]" />
             <StatBlock label="Teams with players" value={loaded ? teams : "—"} valueClass="text-[clamp(22px,2.6vw,34px)]" />
-            <StatBlock tone="chalk" label="Total market cap" value={live.length ? fmtUsdShort(totalCap) : "—"} valueClass="text-[clamp(22px,2.6vw,34px)]" />
-            <StatBlock tone="red" label="24h volume" value={live.length ? fmtUsdShort(totalVol) : "—"} valueClass="text-[clamp(22px,2.6vw,34px)]" />
+            <StatBlock tone="surf" label="Total market cap" value={live.length ? fmtUsdShort(totalCap) : "—"} valueClass="text-[clamp(22px,2.6vw,34px)]" />
+            <StatBlock tone="sun" label="24h volume" value={live.length ? fmtUsdShort(totalVol) : "—"} valueClass="text-[clamp(22px,2.6vw,34px)]" />
           </div>
         }
       />

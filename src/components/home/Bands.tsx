@@ -1,19 +1,6 @@
 import Link from "next/link";
 import { ANNOUNCEMENT } from "@/config/site";
-import BuyButton from "../BuyButton";
 import { Wrap } from "../ui";
-
-// Full-width "Buy $SUPERBOWL on pump.fun" band under the hero.
-export function BuyBand() {
-  return (
-    <section className="turf relative border-b border-amber/30 py-10">
-      <div aria-hidden="true" className="yardlines absolute inset-0" />
-      <Wrap className="relative flex justify-center">
-        <BuyButton size="hero" />
-      </Wrap>
-    </section>
-  );
-}
 
 // Optional amber promo band (giveaways, the Pick'em game). Configured in config/site.ts.
 export function Announcement() {

@@ -12,6 +12,35 @@ const base = {
   "aria-hidden": true,
 };
 
+export const IconCalendar = (p: P) => (
+  <svg {...base} {...p} strokeWidth={2}>
+    <rect x="3" y="5" width="18" height="16" rx="2" />
+    <path d="M7 3v4M17 3v4M3 10h18M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2" />
+  </svg>
+);
+export const IconPin = (p: P) => (
+  <svg {...base} {...p} strokeWidth={2}>
+    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+    <circle cx="12" cy="10" r="2.75" />
+  </svg>
+);
+export const IconFlame = (p: P) => (
+  <svg {...base} {...p} strokeWidth={1.8}>
+    <path d="M13 2c1.5 6-4 6.5-3 11-2.5-1.5-3-3-3-5-2 2-3 4-3 6a8 8 0 0 0 16 0c0-5-4-10-7-12Z" />
+    <path d="M9 21c-1-4 4-4 4-8 2 2 3.5 5 2 8" />
+  </svg>
+);
+export const IconChart = (p: P) => (
+  <svg {...base} {...p} strokeWidth={1.8}>
+    <path d="M3 21h18M5 17v-4M12 17v-6M19 17V7M3 9l6-5 5 2 6-4" />
+  </svg>
+);
+export const IconArrow = (p: P) => (
+  <svg {...base} {...p} strokeWidth={2}>
+    <path d="M3 12h17m-7-7 7 7-7 7" />
+  </svg>
+);
+
 export const IconHome = (p: P) => (
   <svg {...base} {...p}>
     <path d="M3 11 12 4l9 7" />

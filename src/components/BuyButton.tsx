@@ -2,11 +2,12 @@
 
 import { SITE, pumpUrl } from "@/config/site";
 import { useMarket } from "@/lib/market-context";
+import { IconArrow } from "./icons";
 
 const SIZES = {
-  sm: "rounded px-3 py-2 text-[13px]",
-  lg: "rounded-md px-6 py-4 text-lg sm:text-xl shadow-glow-sm",
-  hero: "rounded-md px-6 py-4 font-display text-[clamp(20px,3vw,32px)] tracking-[0.04em] sm:px-10 sm:py-5 shadow-glow",
+  sm: "rounded-md px-4 py-2.5 text-[14px]",
+  lg: "rounded-md px-5 py-3.5 text-base sm:text-lg",
+  hero: "rounded-md px-4 py-4 text-base min-[360px]:text-lg sm:px-7 sm:text-xl",
 };
 
 export default function BuyButton({
@@ -22,9 +23,7 @@ export default function BuyButton({
 }) {
   const { mints } = useMarket();
   const mint = mintProp ?? mints.main;
-  const base = `inline-flex items-center justify-center gap-2 text-center uppercase ${
-    size === "hero" ? "" : "font-narrow font-bold tracking-[0.12em]"
-  } ${SIZES[size]} ${className}`;
+  const base = `inline-flex items-center justify-center gap-2 text-center font-narrow font-bold uppercase leading-tight tracking-[0.06em] ${SIZES[size]} ${className}`;
   if (!mint) {
     if (size === "sm")
       return <span className={`${base} cursor-default whitespace-nowrap border border-chalk/20 bg-night-3 text-chalk/70`}>${ticker} · Soon</span>;
@@ -40,9 +39,9 @@ export default function BuyButton({
       href={pumpUrl(mint)}
       target="_blank"
       rel="noopener noreferrer"
-      className={`${base} bg-amber text-ink transition hover:-translate-y-0.5 hover:bg-flood active:translate-y-0.5`}
+      className={`${base} sunset-button`}
     >
-      Buy ${ticker} on pump.fun <span aria-hidden="true">↗</span>
+      Buy ${ticker}{size !== "sm" && " on pump.fun"} <IconArrow className="shrink-0 -rotate-45 text-[1.15em]" />
     </a>
   );
 }

@@ -1,4 +1,4 @@
-import { Announcement, BuyBand } from "@/components/home/Bands";
+import { Announcement } from "@/components/home/Bands";
 import ConferenceBar from "@/components/home/ConferenceBar";
 import EngineSteps from "@/components/home/EngineSteps";
 import Hero from "@/components/home/Hero";
@@ -12,7 +12,6 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <BuyBand />
       <Ticker />
       <ConferenceBar />
       <EngineSteps />
