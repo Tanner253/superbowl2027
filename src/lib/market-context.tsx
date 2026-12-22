@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { OTHER_TEAMS, TEAMS, type Conference, type Team } from "@/config/candidates";
 import { GROUP_COINS, groupKey } from "@/config/parties";
+import { PLAYER_TEAMS } from "@/config/players";
 import { SITE } from "@/config/site";
 import { CONFIG_MINTS, resolveMints, type Mints } from "./coins";
 import {
@@ -211,8 +212,8 @@ export type PlayerRow = {
 const SUPPLY = 1_000_000_000;
 
 // Player coins: every other coin the creator wallet launched whose pair trades against a team
-// coin (read from DexScreener, so a new player shows up on its own once it has a pair). Ranked by
-// market cap.
+// coin (read from DexScreener, so a new player shows up on its own once it has a pair; PLAYER_TEAMS
+// covers the ones DexScreener doesn't list). Ranked by market cap.
 export function usePlayerRows(): PlayerRow[] {
   const { markets, holders, mints } = useMarket();
   const teams = useTeamRows();
@@ -221,13 +222,13 @@ export function usePlayerRows(): PlayerRow[] {
     const rows: PlayerRow[] = [];
     for (const c of mints.others) {
       const market = markets[playerKey(c.mint)] ?? null;
-      const team = market ? byMint.get(market.quoteMint) : undefined;
-      if (!market || !team) continue;
+      const team = byMint.get(market?.quoteMint ?? "") ?? teams.find((t) => t.id === PLAYER_TEAMS[c.mint]);
+      if (!team) continue;
       // No USD price yet (a fresh pair trading against its team coin): its price in the team coin
       // times the team coin's USD price.
       const teamUsd = team.market?.priceUsd ?? 0;
-      const derived = !(market.priceUsd > 0) && market.priceNative > 0 && teamUsd > 0;
-      const priceUsd = derived ? market.priceNative * teamUsd : market.priceUsd;
+      const derived = !!market && !(market.priceUsd > 0) && market.priceNative > 0 && teamUsd > 0;
+      const priceUsd = !market ? 0 : derived ? market.priceNative * teamUsd : market.priceUsd;
       const name = c.name.trim() || c.symbol;
       const [first, ...rest] = name.split(/\s+/);
       rows.push({
@@ -237,7 +238,7 @@ export function usePlayerRows(): PlayerRow[] {
         last: rest.length ? rest.join(" ") : first,
         ticker: c.symbol.replace(/^\$/, "").toUpperCase(),
         team,
-        market: priceUsd > 0 ? { ...market, priceUsd, marketCap: market.marketCap || priceUsd * SUPPLY } : null,
+        market: market && priceUsd > 0 ? { ...market, priceUsd, marketCap: market.marketCap || priceUsd * SUPPLY } : null,
         fullMarket: !derived,
         holders: holders[playerKey(c.mint)] ?? null,
       });
