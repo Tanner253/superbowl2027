@@ -1,4 +1,5 @@
 import type { LaunchedCoin } from "./coins";
+import type { Curve } from "./curves";
 
 export const MAIN_KEY = "__main";
 // Set in .env.development so `npm run dev` shows fake numbers; never set for production.
@@ -14,6 +15,9 @@ export type TokenMarket = {
   // that coin, from DexScreener.
   quoteMint: string;
   priceNative: number;
+  // Worked out from the price in that coin because no feed has a USD price (so no 24h change or
+  // volume either).
+  derived?: boolean;
 };
 
 export type Holders = { count: number; change24h: number | null };
@@ -34,6 +38,8 @@ export type EngineStats = {
   holders: Record<string, Holders>;
   // Every coin the creator wallet launched, oldest first (see lib/coins.ts).
   coins: LaunchedCoin[];
+  // Each coin's pair and price read from the chain, keyed by mint (see lib/curves.ts).
+  curves: Record<string, Curve>;
 };
 
 export type Odds = {
@@ -136,6 +142,39 @@ export async function fetchMarkets(entries: { key: string; mint: string }[]) {
   return out;
 }
 
+// pump.fun coins all start with 1,000,000,000 tokens.
+export const SUPPLY = 1_000_000_000;
+
+type Entry = { key: string; mint: string };
+
+// Prices the player coins no feed has a USD price for: the price in the team coin (from the chain,
+// else DexScreener) times the team coin's USD price as shown on the site. A coin that has a price is
+// left alone. Players only: the feeds' USD prices lag for quiet teams, so filling in a few teams
+// from the chain would rank them above teams still on an older price.
+export function fillPlayers(markets: Record<string, TokenMarket>, entries: Entry[], players: Entry[], curves: Record<string, Curve>) {
+  const keyOf = new Map(entries.filter((e) => e.mint).map((e) => [e.mint, e.key]));
+  const out = { ...markets };
+  for (const { key, mint } of players) {
+    const m = out[key];
+    if (m?.priceUsd > 0) continue;
+    const quoteMint = curves[mint]?.quoteMint || m?.quoteMint || "";
+    const priceNative = curves[mint]?.price || m?.priceNative || 0;
+    const priceUsd = priceNative * (out[keyOf.get(quoteMint) ?? ""]?.priceUsd ?? 0);
+    if (!(priceUsd > 0)) continue;
+    out[key] = {
+      priceUsd,
+      change24h: 0,
+      volume24h: 0,
+      marketCap: m?.marketCap || priceUsd * SUPPLY,
+      liquidityUsd: m?.liquidityUsd ?? 0,
+      quoteMint,
+      priceNative,
+      derived: true,
+    };
+  }
+  return out;
+}
+
 const JUP_API = "https://lite-api.jup.ag/tokens/v2/search?query=";
 const JUP_BATCH = 50;
 type JupToken = {
@@ -166,8 +205,15 @@ export function normalizeStats(raw: unknown): EngineStats | null {
       coins.push({ mint: c.mint, symbol: str(c.symbol), name: str(c.name), image: str(c.image) || null, main: c.main === true });
     }
   }
+  const curves: Record<string, Curve> = {};
+  if (r.curves && typeof r.curves === "object") {
+    for (const [mint, c] of Object.entries(r.curves as Record<string, Record<string, unknown>>)) {
+      if (typeof c?.quoteMint === "string" && c.quoteMint) curves[mint] = { quoteMint: c.quoteMint, price: num(c.price) };
+    }
+  }
   return {
     coins,
+    curves,
     totalBurned: num(r.totalBurned),
     totalSolRouted: num(r.totalSolRouted),
     solToBurn: num(r.solToBurn),
@@ -265,5 +311,6 @@ export function demoStats(): EngineStats {
     capturedAt: new Date(last).toISOString(),
     holders: {},
     coins: [],
+    curves: {},
   };
 }

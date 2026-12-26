@@ -1,7 +1,7 @@
 // Which team each player coin is paired to: contract address → team id (see TEAMS in candidates.ts),
-// checked against each coin's on-chain pair. The site also reads the pair from DexScreener, so a new
-// player usually shows up on its own, but DexScreener drops quiet coins and the player then vanishes
-// from the site. Add every new player here to keep them on it.
+// checked against each coin's on-chain pair. The site reads the pair from the chain itself (see
+// lib/curves.ts), so a new player shows up on its own; this list is the backup that keeps the known
+// ones on the site when the chain can't be read.
 export const PLAYER_TEAMS: Record<string, string> = {
   "2Tv5Thjm2rqnkf3xVMipDum95wNkLw3n8vM1qWrTpump": "bills", // Josh Allen
   "2TyFq4TnQAAbyem9ApTsXibE9s1jPumGpQ8cSpG6pump": "49ers", // Brock Purdy

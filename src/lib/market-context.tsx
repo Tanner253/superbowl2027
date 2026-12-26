@@ -9,12 +9,14 @@ import { CONFIG_MINTS, resolveMints, type Mints } from "./coins";
 import {
   DEMO,
   MAIN_KEY,
+  SUPPLY,
   demoHolders,
   demoMarkets,
   demoStats,
   fetchMarkets,
   fetchOdds,
   fetchStats,
+  fillPlayers,
   type EngineStats,
   type Holders,
   type Odds,
@@ -59,11 +61,13 @@ const Ctx = createContext<MarketState>(EMPTY);
 // Markets / holders key for a player coin.
 export const playerKey = (mint: string) => `player:${mint}`;
 
+const playerEntries = (m: Mints) => m.others.map((c) => ({ key: playerKey(c.mint), mint: c.mint }));
+
 const entriesFor = (m: Mints) => [
   { key: MAIN_KEY, mint: m.main },
   ...TEAMS.map((c) => ({ key: c.id, mint: m.byId[c.id] ?? "" })),
   ...GROUP_COINS.map((g) => ({ key: groupKey(g.id), mint: m.groups[g.id] ?? "" })),
-  ...m.others.map((c) => ({ key: playerKey(c.mint), mint: c.mint })),
+  ...playerEntries(m),
 ];
 const ODDS_IDS = [...TEAMS.flatMap((c) => (c.polymarketId ? [c.polymarketId] : [])), ...OTHER_TEAMS.map((t) => t.polymarketId)];
 
@@ -100,7 +104,7 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
       for (const e of entries) if (e.mint && lastStats?.holders[e.mint]) holders[e.key] = lastStats.holders[e.mint];
       setState((s) => ({
         ...s,
-        markets: m.v ?? s.markets,
+        markets: m.v ? fillPlayers(m.v, entries, playerEntries(mints), lastStats?.curves ?? {}) : s.markets,
         stats: lastStats,
         mints,
         holders,
@@ -208,27 +212,22 @@ export type PlayerRow = {
   holders: Holders | null;
 };
 
-// pump.fun coins all start with 1,000,000,000 tokens.
-const SUPPLY = 1_000_000_000;
-
 // Player coins: every other coin the creator wallet launched whose pair trades against a team
-// coin (read from DexScreener, so a new player shows up on its own once it has a pair; PLAYER_TEAMS
-// keeps the known ones listed when DexScreener drops them). Ranked by market cap.
+// coin (read from the chain, else DexScreener, so a new player shows up on its own; PLAYER_TEAMS
+// keeps the known ones listed when both are down). Ranked by market cap.
 export function usePlayerRows(): PlayerRow[] {
-  const { markets, holders, mints } = useMarket();
+  const { markets, holders, mints, stats } = useMarket();
   const teams = useTeamRows();
   return useMemo(() => {
     const byMint = new Map(teams.filter((t) => t.mint).map((t) => [t.mint, t]));
     const rows: PlayerRow[] = [];
     for (const c of mints.others) {
       const market = markets[playerKey(c.mint)] ?? null;
-      const team = byMint.get(market?.quoteMint ?? "") ?? teams.find((t) => t.id === PLAYER_TEAMS[c.mint]);
+      const team =
+        byMint.get(stats?.curves[c.mint]?.quoteMint ?? "") ??
+        byMint.get(market?.quoteMint ?? "") ??
+        teams.find((t) => t.id === PLAYER_TEAMS[c.mint]);
       if (!team) continue;
-      // No USD price yet (a fresh pair trading against its team coin): its price in the team coin
-      // times the team coin's USD price.
-      const teamUsd = team.market?.priceUsd ?? 0;
-      const derived = !!market && !(market.priceUsd > 0) && market.priceNative > 0 && teamUsd > 0;
-      const priceUsd = !market ? 0 : derived ? market.priceNative * teamUsd : market.priceUsd;
       const name = c.name.trim() || c.symbol;
       const [first, ...rest] = name.split(/\s+/);
       rows.push({
@@ -238,11 +237,11 @@ export function usePlayerRows(): PlayerRow[] {
         last: rest.length ? rest.join(" ") : first,
         ticker: c.symbol.replace(/^\$/, "").toUpperCase(),
         team,
-        market: market && priceUsd > 0 ? { ...market, priceUsd, marketCap: market.marketCap || priceUsd * SUPPLY } : null,
-        fullMarket: !derived,
+        market: market && market.priceUsd > 0 ? { ...market, marketCap: market.marketCap || market.priceUsd * SUPPLY } : null,
+        fullMarket: !market?.derived,
         holders: holders[playerKey(c.mint)] ?? null,
       });
     }
     return rows.sort((a, b) => (b.market?.marketCap ?? -1) - (a.market?.marketCap ?? -1));
-  }, [markets, holders, mints, teams]);
+  }, [markets, holders, mints, stats, teams]);
 }
