@@ -1,6 +1,6 @@
 # Super Bowl 2027 ($SUPERBOWL)
 
-The 2026 NFL season on-chain with one pump.fun coin for each of the 17 title contenders, an AFC and an NFC
+The 2026 NFL season on-chain with one pump.fun coin for each of 18 title contenders, an AFC and an NFC
 coin, all feeding the main $SUPERBOWL coin through the fee engine, on the road to Super Bowl LXI
 (Sunday, February 14, 2027, SoFi Stadium, Inglewood). Built from the US President 2028 site.
 
@@ -30,7 +30,7 @@ Kick Return, the signature game, opens from the nav on every page. It's mounted 
 | --- | --- |
 | Coin price, market cap, volume, 24h change | DexScreener public API in the browser every 60s, with Jupiter for coins quoted in $SUPERBOWL |
 | Title odds | Polymarket "Pro Football: 2027 Champion" (gamma `/markets/keyset`), every 5 min. Each team's market id is `polymarketId` in `src/config/candidates.ts` |
-| AFC vs NFC | The same event: each conference's 16 team markets summed (the 16 teams without coins are `OTHER_TEAMS`) |
+| AFC vs NFC | The same event: each conference's 16 team markets summed (the 14 teams without coins are `OTHER_TEAMS`) |
 | Burned total | Read from the chain by `/api/stats` |
 | SOL routed, LP and marketing totals, cycle times, holder counts, burn log, coin list | MongoDB, written every 5 minutes by the crank (private repo `superbowl2027-crank`), served by this site's read-only `/api/stats` route |
 | Fan Card | `board-meta.json` + `board-{n}.json`, written by your internal claim process |

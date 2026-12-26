@@ -213,7 +213,7 @@ const SUPPLY = 1_000_000_000;
 
 // Player coins: every other coin the creator wallet launched whose pair trades against a team
 // coin (read from DexScreener, so a new player shows up on its own once it has a pair; PLAYER_TEAMS
-// covers the ones DexScreener doesn't list). Ranked by market cap.
+// keeps the known ones listed when DexScreener drops them). Ranked by market cap.
 export function usePlayerRows(): PlayerRow[] {
   const { markets, holders, mints } = useMarket();
   const teams = useTeamRows();
