@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Data & credits" };
 
 const ROWS: { what: string; who: string; href?: string }[] = [
   { what: "Title odds and conference odds", who: "Polymarket, “Pro Football: 2027 Champion” market", href: SITE.polymarketEvent },
-  { what: "Coin prices, market caps and volume", who: "DexScreener public API, with Jupiter for coins quoted in $SUPERBOWL", href: "https://dexscreener.com" },
+  { what: "Coin prices, market caps and volume", who: "Solana (pump.fun), with the DexScreener and Jupiter public APIs", href: "https://dexscreener.com" },
   { what: "Burned total", who: "Read straight from the Solana chain", href: "https://solscan.io" },
   { what: "Fee-engine totals and holder counts", who: "Published by the project's crank after every cycle" },
   { what: "Fonts", who: "Anton, Barlow Condensed, Inter and JetBrains Mono, under the SIL Open Font License", href: "https://fonts.google.com" },

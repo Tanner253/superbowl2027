@@ -1,6 +1,7 @@
 import { MongoClient } from "mongodb";
 import { SITE } from "@/config/site";
-import { readCurves } from "@/lib/curves";
+import { readCurves, type Curve } from "@/lib/curves";
+import { keepPrices } from "@/lib/market";
 
 // Read-only window onto the stats the crank saves in MongoDB (database "superbowl2027",
 // collection "stats", document "current"). Set MONGODB_URI in Vercel to a read-only user.
@@ -56,14 +57,18 @@ async function burnedOnChain(mint: string): Promise<number | null> {
   }
 }
 
+// Last chain prices this instance read.
+let lastCurves: Record<string, Curve> = {};
+
 export async function GET() {
   const doc = await readDoc();
   const coins = Array.isArray(doc?.coins) ? (doc.coins as { mint?: string; main?: boolean }[]) : [];
   const mint = SITE.mainMint || coins.find((c) => c.main)?.mint;
-  const [burned, curves] = await Promise.all([
+  const [burned, read] = await Promise.all([
     mint ? burnedOnChain(mint) : null,
     readCurves(RPC, coins.flatMap((c) => (typeof c.mint === "string" && c.mint ? [c.mint] : []))),
   ]);
+  const curves = (lastCurves = keepPrices(lastCurves, read));
   if (!doc && burned === null) return Response.json({ error: "no stats yet" }, { status: 404, headers: { "Cache-Control": CACHE } });
   return Response.json({ ...doc, ...(burned === null ? {} : { totalBurned: burned }), curves }, { headers: { "Cache-Control": CACHE } });
 }
