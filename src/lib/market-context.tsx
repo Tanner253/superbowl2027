@@ -16,7 +16,8 @@ import {
   fetchMarkets,
   fetchOdds,
   fetchStats,
-  fillPlayers,
+  keepPrices,
+  priceFromChain,
   type EngineStats,
   type Holders,
   type Odds,
@@ -61,13 +62,11 @@ const Ctx = createContext<MarketState>(EMPTY);
 // Markets / holders key for a player coin.
 export const playerKey = (mint: string) => `player:${mint}`;
 
-const playerEntries = (m: Mints) => m.others.map((c) => ({ key: playerKey(c.mint), mint: c.mint }));
-
 const entriesFor = (m: Mints) => [
   { key: MAIN_KEY, mint: m.main },
   ...TEAMS.map((c) => ({ key: c.id, mint: m.byId[c.id] ?? "" })),
   ...GROUP_COINS.map((g) => ({ key: groupKey(g.id), mint: m.groups[g.id] ?? "" })),
-  ...playerEntries(m),
+  ...m.others.map((c) => ({ key: playerKey(c.mint), mint: c.mint })),
 ];
 const ODDS_IDS = [...TEAMS.flatMap((c) => (c.polymarketId ? [c.polymarketId] : [])), ...OTHER_TEAMS.map((t) => t.polymarketId)];
 
@@ -90,7 +89,7 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
         () => ({ ok: false, v: null }),
       );
       const before = lastStats?.totalBurned ?? null;
-      if (st.v) lastStats = st.v;
+      if (st.v) lastStats = { ...st.v, curves: keepPrices(lastStats?.curves ?? {}, st.v.curves) };
       const after = lastStats?.totalBurned ?? null;
       const landed = before !== null && after !== null && after > before ? { amount: after - before, total: after, at: Date.now() } : null;
       const mints = resolveMints(lastStats?.coins ?? []);
@@ -104,7 +103,7 @@ export function MarketProvider({ children }: { children: React.ReactNode }) {
       for (const e of entries) if (e.mint && lastStats?.holders[e.mint]) holders[e.key] = lastStats.holders[e.mint];
       setState((s) => ({
         ...s,
-        markets: m.v ? fillPlayers(m.v, entries, playerEntries(mints), lastStats?.curves ?? {}) : s.markets,
+        markets: m.v ? priceFromChain(m.v, entries, lastStats?.curves ?? {}) : s.markets,
         stats: lastStats,
         mints,
         holders,
@@ -207,7 +206,7 @@ export type PlayerRow = {
   // The team coin it trades against.
   team: TeamRow;
   market: TokenMarket | null;
-  // False when the price was worked out from the team coin's (no 24h change or volume then).
+  // False when no feed has a USD price for it (no 24h change or volume then).
   fullMarket: boolean;
   holders: Holders | null;
 };

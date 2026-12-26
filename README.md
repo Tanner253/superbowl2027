@@ -28,7 +28,7 @@ Kick Return, the signature game, opens from the nav on every page. It's mounted 
 
 | What | Where it comes from |
 | --- | --- |
-| Coin price, market cap, volume, 24h change | DexScreener public API in the browser every 60s, with Jupiter for coins quoted in $SUPERBOWL. A player coin neither lists is priced from its pump.fun bonding curve, read by `/api/stats` (`src/lib/curves.ts`) |
+| Coin price, market cap, volume, 24h change | $SUPERBOWL: DexScreener public API in the browser every 60s. Coins paired to it (or to a team coin) are priced from the chain: price in the paired coin × that coin's USD price, times the supply left after burns, read by `/api/stats` from the pump.fun curve or PumpSwap pool (`src/lib/curves.ts`, `priceFromChain`). Their 24h change and volume come from Jupiter, which also prices them if the chain can't be read |
 | Title odds | Polymarket "Pro Football: 2027 Champion" (gamma `/markets/keyset`), every 5 min. Each team's market id is `polymarketId` in `src/config/candidates.ts` |
 | AFC vs NFC | The same event: each conference's 16 team markets summed (the 14 teams without coins are `OTHER_TEAMS`) |
 | Burned total | Read from the chain by `/api/stats` |

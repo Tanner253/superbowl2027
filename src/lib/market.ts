@@ -15,8 +15,7 @@ export type TokenMarket = {
   // that coin, from DexScreener.
   quoteMint: string;
   priceNative: number;
-  // Worked out from the price in that coin because no feed has a USD price (so no 24h change or
-  // volume either).
+  // No feed has a USD price for it, so there is no 24h change or volume either.
   derived?: boolean;
 };
 
@@ -147,31 +146,49 @@ export const SUPPLY = 1_000_000_000;
 
 type Entry = { key: string; mint: string };
 
-// Prices the player coins no feed has a USD price for: the price in the team coin (from the chain,
-// else DexScreener) times the team coin's USD price as shown on the site. A coin that has a price is
-// left alone. Players only: the feeds' USD prices lag for quiet teams, so filling in a few teams
-// from the chain would rank them above teams still on an older price.
-export function fillPlayers(markets: Record<string, TokenMarket>, entries: Entry[], players: Entry[], curves: Record<string, Curve>) {
+// Prices every coin paired to another of our coins from the chain: its price in that coin times that
+// coin's USD price, up to $SUPERBOWL's, which comes from the feeds. The feeds' own USD prices for these
+// coins lag (they only move when the coin trades), so all of them are priced the same way to keep the
+// ranking fair. A coin missing from the chain data keeps its feed price, or without one uses
+// DexScreener's price in the paired coin. 24h change and volume always come from the feeds.
+export function priceFromChain(markets: Record<string, TokenMarket>, entries: Entry[], curves: Record<string, Curve>) {
   const keyOf = new Map(entries.filter((e) => e.mint).map((e) => [e.mint, e.key]));
+  const pairOf = (mint: string) => {
+    const m = markets[keyOf.get(mint) ?? ""];
+    const c = curves[mint];
+    if (c?.price > 0) return c;
+    return m && !(m.priceUsd > 0) && m.priceNative > 0 ? { quoteMint: m.quoteMint, price: m.priceNative } : null;
+  };
+  // Player → team → $SUPERBOWL is two steps; the limit only guards against a loop in bad data.
+  const usd = (mint: string, steps = 0): number => {
+    const pair = steps < 5 ? pairOf(mint) : null;
+    return (pair && pair.price * usd(pair.quoteMint, steps + 1)) || markets[keyOf.get(mint) ?? ""]?.priceUsd || 0;
+  };
   const out = { ...markets };
-  for (const { key, mint } of players) {
-    const m = out[key];
-    if (m?.priceUsd > 0) continue;
-    const quoteMint = curves[mint]?.quoteMint || m?.quoteMint || "";
-    const priceNative = curves[mint]?.price || m?.priceNative || 0;
-    const priceUsd = priceNative * (out[keyOf.get(quoteMint) ?? ""]?.priceUsd ?? 0);
-    if (!(priceUsd > 0)) continue;
+  for (const [mint, key] of keyOf) {
+    const pair = pairOf(mint);
+    const priceUsd = pair ? pair.price * usd(pair.quoteMint) : 0;
+    if (!pair || !(priceUsd > 0)) continue;
+    const m = markets[key];
     out[key] = {
-      priceUsd,
-      change24h: 0,
-      volume24h: 0,
-      marketCap: m?.marketCap || priceUsd * SUPPLY,
+      change24h: m?.change24h ?? 0,
+      volume24h: m?.volume24h ?? 0,
       liquidityUsd: m?.liquidityUsd ?? 0,
-      quoteMint,
-      priceNative,
-      derived: true,
+      priceUsd,
+      marketCap: priceUsd * (curves[mint]?.supply || SUPPLY),
+      quoteMint: pair.quoteMint,
+      priceNative: pair.price,
+      ...(m?.priceUsd > 0 ? {} : { derived: true }),
     };
   }
+  return out;
+}
+
+// The newest chain reading, keeping a coin's last price when this one missed it, so a failed read
+// doesn't drop the site back to the feeds' older prices.
+export function keepPrices(last: Record<string, Curve>, now: Record<string, Curve>) {
+  const out = { ...last };
+  for (const [mint, c] of Object.entries(now)) if (c.price > 0 || !out[mint]) out[mint] = c;
   return out;
 }
 
@@ -208,7 +225,7 @@ export function normalizeStats(raw: unknown): EngineStats | null {
   const curves: Record<string, Curve> = {};
   if (r.curves && typeof r.curves === "object") {
     for (const [mint, c] of Object.entries(r.curves as Record<string, Record<string, unknown>>)) {
-      if (typeof c?.quoteMint === "string" && c.quoteMint) curves[mint] = { quoteMint: c.quoteMint, price: num(c.price) };
+      if (typeof c?.quoteMint === "string" && c.quoteMint) curves[mint] = { quoteMint: c.quoteMint, price: num(c.price), supply: num(c.supply) };
     }
   }
   return {
