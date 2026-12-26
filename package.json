@@ -8,6 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@solana/addresses": "^8.7.0",
     "mongodb": "^7.10.0",
     "next": "^16.4.6",
     "react": "^19.3.1",
